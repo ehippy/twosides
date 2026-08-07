@@ -94,7 +94,7 @@ function printHeader(topic, sideA, sideB, rounds) {
   console.log(b('\n🏛️  TWOSIDES DEBATE 🏛️'));
   console.log(d('═'.repeat(65)));
   console.log(b(`  Topic: "${topic}"`));
-  console.log(d(`  ${rounds} argument round(s)  •  1 closing round  •  ${rounds * 2} total turns`));
+  console.log(d(`  ${rounds} argument round(s)  •  1 closing per side  •  ${rounds + 2} total turns`));
   console.log(`  ${bl('🔵 Side A:')} ${sideA}   vs   ${o('🟠 Side B:')} ${sideB}`);
 
   const firstSide = flipCoin() ? sideA : sideB;
@@ -170,14 +170,14 @@ async function main() {
   const history = [];
   let current = firstSide;
 
-  // Argument rounds, then 1 closing round
-  for (let turn = 1; turn <= rounds + 1; turn++) {
+  // Argument rounds, then 1 closing per side
+  for (let turn = 1; turn <= rounds + 2; turn++) {
     const name = current === sideA ? sideA : sideB;
     const stance = current === sideA ? sideA : sideB;
     const marker = current === sideA ? '🔵' : '🟠';
     const col = current === sideA ? bl : o;
-    const isClosing = turn === rounds + 1;
-    const total = rounds + 1;
+    const isClosing = turn > rounds;
+    const total = rounds + 2;
 
     if (isClosing) {
       console.log(y('\n📢  CLOSING STATEMENTS  📢\n'));
@@ -186,8 +186,7 @@ async function main() {
     console.log(`${marker} [${turn}/${total}] ${col(name)} ${label}...`);
 
     const text = await generateTurn(name, topic, stance, history, isClosing);
-    const responseLabel = isClosing ? 'Closing' : `Argument`;
-    console.log(`${marker} [${turn}/${total}] ${col(name)} ${responseLabel}:\n${text}\n`);
+    console.log(`${text}\n`);
 
     history.push({
       role: current === sideA ? 'a' : 'b',
